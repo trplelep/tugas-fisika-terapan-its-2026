@@ -1,0 +1,150 @@
+{
+  "parameter": {
+    "massa_kg": 2.0,
+    "radius_m": 0.15,
+    "omega0_rad_s": 100.0,
+    "rpm0": 954.93,
+    "tau0_Nm": 0.025,
+    "c_Nms_rad": 0.0008,
+    "k_Nms2_rad2": 1.5e-05,
+    "dt_s": 0.01
+  },
+  "eksperimen_1_inersia": {
+    "bola_pejal": {
+      "I_kgm2": 0.018,
+      "Ek0_J": 90.0,
+      "t_stop_s": 24.054,
+      "total_putaran": 119.68
+    },
+    "silinder_pejal": {
+      "I_kgm2": 0.0225,
+      "Ek0_J": 112.5,
+      "t_stop_s": 30.0675,
+      "total_putaran": 149.6,
+      "t_stop_coulomb_s": 90.0
+    },
+    "cincin_tipis": {
+      "I_kgm2": 0.045,
+      "Ek0_J": 225.0,
+      "t_stop_s": 60.1351,
+      "total_putaran": 299.21
+    }
+  },
+  "eksperimen_2_variasi_k": [
+    {
+      "k_Nms2_rad2": 5e-06,
+      "tau_aero_awal_Nm": 0.05,
+      "fraksi_aero_awal_pct": 32.26,
+      "t_stop_s": 35.6217,
+      "total_putaran_rev": 199.82
+    },
+    {
+      "k_Nms2_rad2": 1.5e-05,
+      "tau_aero_awal_Nm": 0.15,
+      "fraksi_aero_awal_pct": 58.82,
+      "t_stop_s": 30.0675,
+      "total_putaran_rev": 149.6
+    },
+    {
+      "k_Nms2_rad2": 3e-05,
+      "tau_aero_awal_Nm": 0.3,
+      "fraksi_aero_awal_pct": 74.07,
+      "t_stop_s": 25.4404,
+      "total_putaran_rev": 112.23
+    }
+  ],
+  "eksperimen_3_variasi_omega0": [
+    {
+      "omega0_rad_s": 50.0,
+      "Ek0_J": 28.12,
+      "t_stop_s": 23.0849,
+      "total_putaran_rev": 70.45
+    },
+    {
+      "omega0_rad_s": 100.0,
+      "Ek0_J": 112.5,
+      "t_stop_s": 30.0675,
+      "total_putaran_rev": 149.6
+    },
+    {
+      "omega0_rad_s": 150.0,
+      "Ek0_J": 253.12,
+      "t_stop_s": 33.2771,
+      "total_putaran_rev": 212.1
+    }
+  ],
+  "uji_konsistensi": {
+    "t_stop_analitik_eksak_s": 30.06754,
+    "galat_tstop_vs_eksak_s": 0.0,
+    "galat_rel_maks_rk4_vs_eksak_pct": 1.2071e-11,
+    "galat_abs_maks_rk4_vs_eksak_rad_s": 3.2685e-13,
+    "energi_disipasi_integral_J": 112.5,
+    "energi_kinetik_awal_J": 112.5,
+    "deviasi_maks_energi_total_J": 5.5849e-12,
+    "galat_neraca_kerja_energi_pct": 4.9643e-12,
+    "rasio_tstop_bola_vs_silinder_num": 0.8,
+    "rasio_tstop_bola_vs_silinder_teori": 0.8,
+    "rasio_tstop_cincin_vs_silinder_num": 2.0,
+    "rasio_tstop_cincin_vs_silinder_teori": 2.0,
+    "min_omega_rad_s": 0.0,
+    "semua_uji_lulus": true
+  },
+  "konvergensi_error": [
+    {
+      "dt": 2.0,
+      "rel_euler_pct": 3.9042971995121736,
+      "rel_rk4_pct": 2.4118764384372826e-05,
+      "abs_euler": 1.3483051610718917,
+      "abs_rk4": 8.318165249932008e-06
+    },
+    {
+      "dt": 1.0,
+      "rel_euler_pct": 1.9237347615390064,
+      "rel_rk4_pct": 1.4633586680134069e-06,
+      "abs_euler": 0.6638928749871269,
+      "abs_rk4": 5.046883444492778e-07
+    },
+    {
+      "dt": 0.5,
+      "rel_euler_pct": 0.9549485817579589,
+      "rel_rk4_pct": 9.011411995088172e-08,
+      "abs_euler": 0.32945126011563275,
+      "abs_rk4": 3.107887636133455e-08
+    },
+    {
+      "dt": 0.25,
+      "rel_euler_pct": 0.47576689168888875,
+      "rel_rk4_pct": 5.590587418113572e-09,
+      "abs_euler": 0.164110245259522,
+      "abs_rk4": 1.9281003460491775e-09
+    },
+    {
+      "dt": 0.1,
+      "rel_euler_pct": 0.18989978591036166,
+      "rel_rk4_pct": 1.4256119728074325e-10,
+      "abs_euler": 0.06549787816182828,
+      "abs_rk4": 4.9176662741956534e-11
+    },
+    {
+      "dt": 0.05,
+      "rel_euler_pct": 0.09488229622877259,
+      "rel_rk4_pct": 9.047531260246944e-12,
+      "abs_euler": 0.03272463884382404,
+      "abs_rk4": 3.140598892059643e-12
+    },
+    {
+      "dt": 0.02,
+      "rel_euler_pct": 0.03793671742568925,
+      "rel_rk4_pct": 2.2189626609507462e-13,
+      "abs_euler": 0.013084035096120772,
+      "abs_rk4": 8.526512829121202e-14
+    },
+    {
+      "dt": 0.01,
+      "rel_euler_pct": 0.018965660377204645,
+      "rel_rk4_pct": 2.985660502269193e-13,
+      "abs_euler": 0.006541048026832641,
+      "abs_rk4": 1.4210854715202004e-13
+    }
+  ]
+}

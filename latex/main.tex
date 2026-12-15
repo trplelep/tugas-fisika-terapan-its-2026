@@ -1,0 +1,559 @@
+% ==============================================================================
+% LAPORAN STUDI KASUS 1 — FISIKA TERAPAN (DINAMIKA ROTASI - TOPIK 1C)
+% Versi Gabungan Lengkap: Rubrik 8 Kriteria (A-H) + Analitik Eksak (arctan)
+% + Variasi 3 Parameter (I, k, omega0) + Validasi Silang MATLAB/Simulink (ode45)
+% Departemen Teknik Instrumentasi, Fakultas Vokasi ITS — 2026
+% ==============================================================================
+\documentclass[12pt,a4paper]{report}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[indonesian]{babel}
+\usepackage[a4paper, top=3cm, bottom=3cm, left=3.5cm, right=2.5cm]{geometry}
+\usepackage{setspace}
+\onehalfspacing
+\usepackage{parskip}
+\usepackage{microtype}
+
+\usepackage{amsmath, amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{float}
+\usepackage{caption}
+\captionsetup{font=small, labelfont=bf}
+
+\usepackage{xcolor}
+\definecolor{primaryblue}{RGB}{13, 43, 78}
+\definecolor{accentblue}{RGB}{25, 118, 210}
+\definecolor{codebg}{RGB}{247, 248, 250}
+\definecolor{codegray}{RGB}{110, 110, 110}
+\definecolor{codegreen}{RGB}{34, 134, 58}
+\definecolor{codeblue}{RGB}{0, 92, 197}
+
+\usepackage{cite}
+\usepackage{hyperref}
+\hypersetup{
+    colorlinks=true,
+    linkcolor=primaryblue,
+    citecolor=primaryblue,
+    urlcolor=accentblue,
+    pdftitle={Laporan Tugas Besar Fisika Terapan - Dinamika Rotasi (Topik 1C: Pelambatan Flywheel)},
+    pdfauthor={Mukhamad Miftahur Rizqi Kurniawan, Achmad Farel}
+}
+
+\usepackage{fancyhdr}
+\setlength{\headheight}{15pt}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\textit{\color{primaryblue}Laporan Tugas Besar Fisika Terapan --- Dinamika Rotasi (Topik 1C)}}
+\fancyhead[R]{\small\bfseries\color{primaryblue}\thepage}
+\renewcommand{\headrulewidth}{0.5pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{primaryblue!40}\leaders\hrule height \headrulewidth\hfill}}
+
+\usepackage{titlesec}
+\renewcommand{\thechapter}{\Roman{chapter}}
+\renewcommand{\thesection}{\arabic{chapter}.\arabic{section}}
+\renewcommand{\thesubsection}{\arabic{chapter}.\arabic{section}.\arabic{subsection}}
+\renewcommand{\thefigure}{\arabic{chapter}.\arabic{figure}}
+\renewcommand{\thetable}{\arabic{chapter}.\arabic{table}}
+\renewcommand{\theequation}{\arabic{chapter}.\arabic{equation}}
+\titleformat{\chapter}[display]
+  {\normalfont\Large\bfseries\color{primaryblue}\centering}
+  {BAB\ \thechapter}{4pt}{\LARGE\MakeUppercase}
+\titlespacing*{\chapter}{0pt}{-18pt}{18pt}
+\titleformat{\section}
+  {\normalfont\large\bfseries\color{primaryblue}}
+  {\thesection}{0.6em}{}
+
+\usepackage{listings}
+\lstdefinestyle{pythonstyle}{
+    backgroundcolor=\color{codebg},
+    commentstyle=\color{codegreen}\itshape,
+    keywordstyle=\color{codeblue}\bfseries,
+    numberstyle=\tiny\color{codegray},
+    stringstyle=\color{red!70!black},
+    basicstyle=\ttfamily\footnotesize,
+    breaklines=true,
+    captionpos=b,
+    keepspaces=true,
+    numbers=left,
+    numbersep=6pt,
+    frame=single,
+    rulecolor=\color{black!20},
+    tabsize=4
+}
+
+\newcommand{\insertfig}[4][0.92]{%
+    \begin{figure}[H]
+        \centering
+        \IfFileExists{#2}{%
+            \includegraphics[width=#1\textwidth]{#2}%
+        }{%
+            \fbox{\parbox{0.85\textwidth}{\centering\vspace{1cm}\textbf{[Gambar belum ditemukan: \texttt{#2}]}\vspace{1cm}}}%
+        }
+        \caption{#3}
+        \label{#4}
+    \end{figure}
+}
+
+\begin{document}
+
+% --- HALAMAN SAMPUL RESMI ITS ---
+\begin{titlepage}
+    \centering
+    \vspace*{0.1cm}
+    {\large\bfseries\color{primaryblue} LAPORAN TUGAS BESAR FISIKA TERAPAN\par}
+    {\normalsize\bfseries\color{accentblue} STUDI KASUS TERBUKA DAN SIMULASI PYTHON --- MATERI 1: DINAMIKA ROTASI (TOPIK 1C)\par}
+    \vspace{0.55cm}
+    {\color{primaryblue}\rule{\textwidth}{1.8pt}}\\[0.35cm]
+    {\LARGE\bfseries\color{primaryblue}
+        SIMULASI NUMERIK PELAMBATAN RODA GILA (\textit{FLYWHEEL})
+        AKIBAT TORSI DISIPATIF NON-LINEAR: VALIDASI ANALITIK EKSAK,
+        PYTHON RK4, DAN MATLAB/SIMULINK
+    \par}
+    \vspace{0.25cm}
+    {\color{primaryblue}\rule{\textwidth}{1.8pt}}
+
+    \vspace{0.9cm}
+    \includegraphics[width=4.1cm]{figures/logo_its.png}
+    \vspace{0.85cm}
+
+    {\normalsize\textit{Disusun untuk Memenuhi Tugas Besar Mata Kuliah Fisika Terapan}\par}
+    {\normalsize Rubrik Penilaian Kriteria A--H (Studi Kasus dan Komputasi)\par}
+    \vspace{0.2cm}
+    {\normalsize\textbf{Dosen Pengampu:} Bapak Ahmad Radhy\par}
+
+    \vspace{0.85cm}
+    {\normalsize\bfseries Disusun Oleh:\par}
+    \vspace{0.3cm}
+    \begin{tabular}{@{}l@{\qquad}l@{}}
+        1. Mukhamad Miftahur Rizqi Kurniawan & NRP. 2042261003 \\[0.18cm]
+        2. Achmad Farel & NRP. 2042261136 \\
+    \end{tabular}
+
+    \vfill
+    {\large\bfseries\color{primaryblue} DEPARTEMEN TEKNIK INSTRUMENTASI\par}
+    {\large\bfseries\color{primaryblue} FAKULTAS VOKASI\par}
+    {\large\bfseries\color{primaryblue} INSTITUT TEKNOLOGI SEPULUH NOPEMBER\par}
+    {\normalsize\bfseries SURABAYA --- 2026\par}
+\end{titlepage}
+
+\pagenumbering{roman}
+
+% --- KATA PENGANTAR ---
+\chapter*{Kata Pengantar}
+\addcontentsline{toc}{chapter}{Kata Pengantar}
+
+Puji syukur ke hadirat Tuhan Yang Maha Esa atas limpahan rahmat dan karunia-Nya sehingga laporan tugas besar mata kuliah Fisika Terapan yang berjudul \textit{``Simulasi Numerik Pelambatan Roda Gila (Flywheel) Akibat Torsi Disipatif Non-Linear: Validasi Analitik Eksak, Python RK4, dan MATLAB/Simulink''} dapat diselesaikan dengan baik dan tepat waktu.
+
+Laporan ini disusun sebagai bentuk pemenuhan tugas studi kasus terbuka dan simulasi komputasi untuk mengintegrasikan konsep fisika dinamika rotasi, metode integrasi numerik, verifikasi lintas perangkat lunak, serta perancangan sistem instrumentasi pengukuran kecepatan sudut. Dalam kesempatan ini, tim penyusun menyampaikan terima kasih sebesar-besarnya kepada:
+\begin{enumerate}
+    \item \textbf{Bapak Ahmad Radhy}, selaku Dosen Pengampu Mata Kuliah Fisika Terapan, Departemen Teknik Instrumentasi, Fakultas Vokasi ITS, atas bimbingan, modul ajar, serta kerangka rubrik penilaian yang terstruktur.
+    \item Rekan-rekan mahasiswa Departemen Teknik Instrumentasi ITS atas diskusi ilmiah yang konstruktif selama proses pemodelan dan verifikasi komputasi.
+\end{enumerate}
+
+Tim penyusun menyadari bahwa laporan ini masih memiliki ruang penyempurnaan, khususnya pada tahap validasi eksperimental perangkat keras di laboratorium. Oleh karena itu, kritik dan saran yang membangun sangat diharapkan. Semoga laporan ini bermanfaat bagi pengembangan wawasan fisika komputasi dan instrumentasi.
+
+\vspace{0.9cm}
+\hfill
+\begin{minipage}{0.40\textwidth}
+    \centering
+    Surabaya, 2026\\[1.1cm]
+    \textbf{Tim Penyusun}
+\end{minipage}
+\clearpage
+
+% --- ABSTRAK ---
+\chapter*{Abstrak}
+\addcontentsline{toc}{chapter}{Abstrak}
+
+Kajian komputasi ini memodelkan pelambatan bebas roda gila (\textit{flywheel}) skala laboratorium ($m = 2{,}0\text{ kg}$, $R = 0{,}15\text{ m}$, $\omega_0 = 100\text{ rad/s} \approx 954{,}93\text{ RPM}$) akibat kombinasi torsi gesek kering Coulomb ($\tau_0 = 0{,}025\text{ N}\cdot\text{m}$), redaman viskos pelumas ($c\omega$, $c = 8{,}0\times 10^{-4}\text{ N}\cdot\text{m}\cdot\text{s/rad}$), dan hambatan aerodinamika kuadratik ($k\omega^2$, $k = 1{,}5\times 10^{-5}\text{ N}\cdot\text{m}\cdot\text{s}^2/\text{rad}^2$). Model disusun merujuk Modul Fisika Terapan ITS (\S1.2--1.9, \S1.11, Lampiran C \& D.4) serta dua artikel jurnal sistem penyimpan energi \textit{flywheel}, lengkap dengan diagram benda bebas bersumbu, solusi analitik eksak penuh berbasis fungsi $\arctan$, uji satuan SI, dan domain keberlakuan.
+
+Program Python~3 mandiri berbasis CLI (\texttt{simulasi\_rotasi\_flywheel.py}) mengintegrasikan kecepatan sudut, posisi sudut, dan energi disipasi secara independen melalui RK4 ($\Delta t = 0{,}01\text{ s}$) serta divalidasi tiga lapis terhadap solusi eksak $\arctan$ ($t_{\text{stop,eksak}} = 30{,}067540\text{ s}$, galat RK4 $1{,}21\times 10^{-11}\%$) dan model diagram blok MATLAB/Simulink \texttt{ode45} (galat $2{,}80\times 10^{-11}\%$). Deviasi kekekalan energi total terintegrasi hanya $5{,}58\times 10^{-12}\text{ J}$ ($4{,}96\times 10^{-12}\%$) dari $112{,}50\text{ J}$, sementara uji konvergensi mengonfirmasi orde Euler $O(\Delta t)$ dibandingkan RK4 $O(\Delta t^4)$. Eksperimen terkontrol tiga parameter menunjukkan: (1) variasi momen inersia $I$ menskalakan $t_{\text{stop}}$ secara linear ($24{,}05\text{ s}$ bola hingga $60{,}14\text{ s}$ cincin); (2) penurunan hambatan udara $k$ dari $3{,}0$ ke $0{,}5\times 10^{-5}$ memperpanjang $t_{\text{stop}}$ $+40{,}0\%$ ($25{,}44 \to 35{,}62\text{ s}$); dan (3) kenaikan $\omega_0$ sebesar $+50\%$ ($100 \to 150\text{ rad/s}$) meningkatkan energi $+125\%$ namun hanya menambah $t_{\text{stop}}$ sebesar $3{,}21\text{ s}$ akibat disipasi aerodinamika $\propto \omega^3$. Rantai ukur \textit{optical rotary encoder} 1024~PPR dirancang beserta analisis resolusi, bias, dan batas penerapannya.
+
+\textbf{Kata Kunci:} Dinamika Rotasi, \textit{Flywheel}, Solusi Analitik $\arctan$, Momen Inersia, Hambatan Aerodinamika, RK4, MATLAB/Simulink, \textit{Rotary Encoder}, Gnuplot.
+
+% --- ABSTRACT ---
+\chapter*{Abstract}
+\addcontentsline{toc}{chapter}{Abstract}
+
+This computational study models free spin-down deceleration of a laboratory flywheel ($m = 2.0\text{ kg}$, $R = 0.15\text{ m}$, $\omega_0 = 100\text{ rad/s}$) subject to combined dry Coulomb bearing friction ($\tau_0$), viscous lubricant damping ($c\omega$), and quadratic aerodynamic drag ($k\omega^2$). Implemented in a modular CLI Python~3 solver (\texttt{simulasi\_rotasi\_flywheel.py}) with coupled RK4 integration of angular velocity, angle, and independent dissipation power, the model undergoes three-layer verification against the exact $\arctan$ analytical solution ($t_{\text{stop}} = 30.067540\text{ s}$, RK4 error $1.21\times 10^{-11}\%$) and a MATLAB/Simulink \texttt{ode45} block model ($2.80\times 10^{-11}\%$ error), conserving total energy within $5.58\times 10^{-12}\text{ J}$. Controlled three-parameter sweeps over inertia $I$, drag coefficient $k$, and initial speed $\omega_0$ quantify linear inertia scaling ($24.05\text{--}60.14\text{ s}$), $+40.0\%$ spin-down extension under reduced air drag, and diminishing returns at high $\omega_0$ ($+125\%$ energy yields only $+3.21\text{ s}$) while supporting a 1024-PPR optical rotary encoder measurement chain.
+
+\textbf{Keywords:} Rotational Dynamics, Flywheel, Exact Arctan Solution, Moment of Inertia, Aerodynamic Drag, RK4, MATLAB/Simulink, Rotary Encoder.
+
+\tableofcontents
+\listoffigures
+\listoftables
+\clearpage
+
+\pagenumbering{arabic}
+
+% ==============================================================================
+% BAB 1: RUMUSAN KASUS, PERTANYAAN TERUKUR, DAN SUMBER (KRITERIA A)
+% ==============================================================================
+\chapter{Rumusan Kasus, Pertanyaan Terukur, dan Sumber}
+
+\section{Latar Belakang dan Spesifikasi Kasus}
+Sistem penyimpan energi roda gila (\textit{Flywheel Energy Storage System}, FESS), rotor turbin, dan mesin berputar industri memanfaatkan inersia rotasi untuk menyimpan energi kinetik secara mekanik dengan siklus hidup panjang dan respons daya cepat \cite{amiryar2017, motaman2023}. Penyederhanaan buku teks dengan torsi gesek konstan gagal menangkap penurunan kecepatan sudut curam di fase putaran tinggi akibat rugi daya aerodinamika (\textit{windage loss}, $\propto \omega^3$) maupun perlambatan melandai menjelang berhenti \cite{motaman2023}.
+
+Mengacu pada kerangka Modul Fisika Terapan Bapak Ahmad Radhy (\S1.2--1.8 konsep torsi/inersia/energi, \S1.9 hlm.~32--40 alur komputasi, \S1.11 hlm.~49--51 pola studi kasus, serta Lampiran C dan D.4) \cite{radhy2026} dan literatur mekanika klasik \cite{halliday2014, kleppner2014}, kasus spesifik yang dikaji adalah pelambatan bebas roda gila skala laboratorium ($m = 2{,}0\text{ kg}$, $R = 0{,}15\text{ m}$, $\omega_0 = 100\text{ rad/s} \approx 954{,}93\text{ RPM}$) di bawah pengaruh simultan gesekan kering Coulomb ($\tau_0$), redaman viskos pelumas ($c\omega$), dan hambatan aerodinamika ($k\omega^2$).
+
+\section{Pertanyaan Penelitian Terukur dan Tujuan}
+Empat pertanyaan penelitian terukur yang dijawab pada studi ini meliputi:
+\begin{enumerate}
+    \item Bagaimana evolusi $\omega(t)$ dan waktu berhenti $t_{\text{stop}}$ silinder pejal ($I = 0{,}0225\text{ kg}\cdot\text{m}^2$) pada model torsi gabungan non-linear dibandingkan solusi analitik eksak ($\arctan$), model Coulomb/linear ideal, serta validasi silang MATLAB/Simulink (\texttt{ode45})?
+    \item Bagaimana ketelitian konvergensi Metode Euler ($O(\Delta t)$) dibandingkan RK4 ($O(\Delta t^4)$) dan konsistensi kekekalan energi apabila energi disipasi $E_{\text{dis}}(t)$ diintegrasikan secara independen dari daya torsi hambat?
+    \item Bagaimana pengaruh kuantitatif eksperimen terkontrol tiga parameter---momen inersia $I$ (3 geometri), koefisien hambatan udara $k$ ($0{,}5;\; 1{,}5;\; 3{,}0\times 10^{-5}$), dan kecepatan awal $\omega_0$ ($50;\; 100;\; 150\text{ rad/s}$)---terhadap $t_{\text{stop}}$, putaran $N$, dan disipasi energi?
+    \item Bagaimana rancangan rantai pengukuran \textit{optical rotary encoder}, resolusi, sumber bias, dan batas penerapan untuk identifikasi parameter $(\tau_0, c, k)$ secara eksperimental?
+\end{enumerate}
+
+\section{Keterlacakan Asal Parameter dan Sumber Acuan}
+Seluruh parameter fisis dan numerik ditelusuri sumbernya pada Tabel~\ref{tab:asal_param} untuk menjamin keterlacakan ilmiah (Kriteria A).
+
+\begin{table}[H]
+    \centering
+    \caption{Keterlacakan asal parameter fisis dan numerik simulasi pelambatan roda gila (\textit{flywheel}).}
+    \label{tab:asal_param}
+    \resizebox{\textwidth}{!}{%
+    \begin{tabular}{@{}llll@{}}
+        \toprule
+        \textbf{Parameter} & \textbf{Simbol} & \textbf{Nilai dan Satuan SI} & \textbf{Asal / Sumber Parameter} \\
+        \midrule
+        Massa rotor & $m$ & $2{,}0\text{ kg}$ & Parameter acuan skala laboratorium \cite{radhy2026, halliday2014} \\
+        Jari-jari luar & $R$ & $0{,}15\text{ m}$ & Geometri cakram baja uji \cite{radhy2026} \\
+        Kecepatan awal (3 nilai) & $\omega_0$ & $100{,}0\text{ rad/s}$ (var. $50;\; 100;\; 150$) & Rezim motor lab ($\approx 954{,}93\text{ RPM}$) \cite{radhy2026, amiryar2017} \\
+        Momen inersia (3 geometri) & $I$ & $0{,}0180;\; 0{,}0225;\; 0{,}0450\text{ kg}\cdot\text{m}^2$ & Rumus benda tegar $\frac{2}{5}, \frac{1}{2}, 1\,mR^2$ \cite{halliday2014} \\
+        Torsi gesek kering Coulomb & $\tau_0$ & $0{,}025\text{ N}\cdot\text{m}$ & Bantalan bola baja beban 2~kg \cite{radhy2026, kleppner2014} \\
+        Redaman viskos pelumas & $c$ & $8{,}0\times 10^{-4}\text{ N}\cdot\text{m}\cdot\text{s/rad}$ & Redaman linear pelumas bantalan \cite{amiryar2017, motaman2023} \\
+        Hambatan udara (3 nilai) & $k$ & $(0{,}5;\; 1{,}5;\; 3{,}0)\times 10^{-5}\text{ N}\cdot\text{m}\cdot\text{s}^2/\text{rad}^2$ & \textit{Windage} vakum parsial / udara \cite{amiryar2017, motaman2023} \\
+        Langkah waktu RK4 / \texttt{ode45} & $\Delta t$ & $0{,}01\text{ s}$ ($t_{\max} = 70\text{ s}$) & Kriteria kestabilan \& presisi numerik \cite{chapra2015} \\
+        \bottomrule
+    \end{tabular}}
+\end{table}
+
+% ==============================================================================
+% BAB 2: MODEL FISIKA, PENURUNAN, DAN ANALISIS SATUAN (KRITERIA B)
+% ==============================================================================
+\chapter{Model Fisika, Penurunan, dan Analisis Satuan}
+
+\section{Diagram Benda Bebas, Sumbu Koordinat, dan Asumsi}
+Sesuai Gambar~\ref{fig:skema_rotasi}a, dipilih sistem koordinat kartesian kanan dengan sumbu putar rotor pada sumbu $+z$ keluar bidang halaman, sehingga sudut $+\theta$ dan kecepatan sudut $+\omega$ berlawanan jarum jam (CCW) positif, sedangkan torsi penghambat bekerja searah jarum jam (negatif) selama $\omega > 0$. Asumsi konsisten: (1) rotor benda tegar 1-DOF simetris tanpa slip/deformasi poros; (2) koefisien $(\tau_0, c, k)$ konstan (mengabaikan efek termal pelumas); (3) saat $\omega = 0$, gesekan statis menjaga $d\omega/dt = 0$.
+
+\insertfig[0.98]{figures/skema_rotasi_id.png}{Diagram benda bebas bersumbu koordinat eksplisit ($+x, +y, +z$ CCW positif) pada roda gila (\textit{flywheel}) dan alur kerja komputasi-verifikasi gabungan.}{fig:skema_rotasi}
+
+\section{Penurunan Persamaan Gerak, Solusi Analitik Eksak (\texttt{arctan}), dan Disipasi Energi}
+Berawal dari Hukum II Newton rotasi pada sumbu tetap \cite{radhy2026, halliday2014}, untuk ketiga geometri bermassa $m$ dan jari-jari $R$ identik ($I_{\text{bola}} = \frac{2}{5}mR^2$, $I_{\text{silinder}} = \frac{1}{2}mR^2$, $I_{\text{cincin}} = mR^2$) serta resultan torsi disipatif saat $\omega > 0$:
+\begin{equation}
+    I\frac{d\omega}{dt} = -\left(\tau_0 + c\omega + k\omega^2\right), \qquad \frac{d\theta}{dt} = \omega, \qquad N(t) = \frac{\theta(t)}{2\pi}
+    \label{eq:flywheel_ode}
+\end{equation}
+Karena pada parameter acuan nilai diskriminan $\Delta = 4k\tau_0 - c^2 = 8{,}6\times 10^{-7} > 0$, pemisahan variabel pada Persamaan~\eqref{eq:flywheel_ode} menghasilkan \textbf{solusi analitik eksak penuh} berbasis fungsi tangen invers:
+\begin{align}
+    \omega_{\text{eksak}}(t) &= \frac{\sqrt{\Delta}\tan\!\left(C_0 - \frac{\sqrt{\Delta}}{2I}t\right) - c}{2k}, \qquad C_0 = \arctan\!\left(\frac{2k\omega_0 + c}{\sqrt{\Delta}}\right) \label{eq:sol_eksak} \\
+    t_{\text{stop,eksak}} &= \frac{2I}{\sqrt{\Delta}}\left[C_0 - \arctan\!\left(\frac{c}{\sqrt{\Delta}}\right)\right] \label{eq:tstop_eksak}
+\end{align}
+Persamaan~\eqref{eq:tstop_eksak} membuktikan secara analitik eksak bahwa untuk $(\omega_0, \tau_0, c, k)$ tetap, waktu berhenti $t_{\text{stop}}$ berbanding lurus sempurna terhadap $I$. Untuk silinder pejal ($I = 0{,}0225\text{ kg}\cdot\text{m}^2$, $\omega_0 = 100\text{ rad/s}$), diperoleh $t_{\text{stop,eksak}} = 30{,}067540\text{ s}$.
+
+Selain itu, agar uji konservasi energi tidak bersifat tautologi aljabar, energi terdisipasi $E_{\text{dis}}(t)$ diintegrasikan secara independen berdasarkan daya torsi hambat bersama energi kinetik $E_k(t) = \frac{1}{2}I\omega^2$:
+\begin{equation}
+    \frac{dE_{\text{dis}}}{dt} = \left(\tau_0 + c\omega + k\omega^2\right)\omega, \qquad E_{\text{tot}}(t) = E_k(t) + E_{\text{dis}}(t) = E_{k0}
+    \label{eq:neraca_energi}
+\end{equation}
+Dua solusi analitik batas juga digunakan untuk pembanding kurva dan uji konvergensi:
+\begin{align}
+    \omega_{\text{Coulomb}}(t) &= \max\!\left(0,\; \omega_0 - \frac{\tau_0}{I}t\right) \quad (c = k = 0) \label{eq:sol_coulomb} \\
+    \omega_{\text{linear}}(t) &= \omega_0 \exp\!\left(-\frac{c}{I}t\right) \quad (\tau_0 = k = 0) \label{eq:sol_linear}
+\end{align}
+
+\section{Uji Konsistensi Satuan SI dan Domain Keberlakuan}
+Konsistensi dimensi setiap suku Persamaan~\eqref{eq:flywheel_ode} dan~\eqref{eq:neraca_energi} serta batas keberlakuan model dirangkum pada Tabel~\ref{tab:satuan_domain}.
+
+\begin{table}[H]
+    \centering
+    \caption{Uji konsistensi dimensi/satuan SI dan domain keberlakuan model dinamika rotasi \textit{flywheel}.}
+    \label{tab:satuan_domain}
+    \resizebox{\textwidth}{!}{%
+    \begin{tabular}{@{}llll@{}}
+        \toprule
+        \textbf{Suku / Besaran} & \textbf{Satuan SI} & \textbf{Reduksi Dimensi Dasar} & \textbf{Domain Keberlakuan} \\
+        \midrule
+        Inersia $\times$ percepatan ($I\frac{d\omega}{dt}$) & $(\text{kg}\cdot\text{m}^2)(\text{rad/s}^2)$ & $\text{kg}\cdot\text{m}^2\cdot\text{s}^{-2}$ ($\text{N}\cdot\text{m}$) & Benda tegar 1-DOF, sumbu tetap $+z$ \\
+        Gesek Coulomb ($\tau_0$) & $\text{N}\cdot\text{m}$ & $\text{kg}\cdot\text{m}^2\cdot\text{s}^{-2}$ & $\omega > 0$; saat $\omega = 0$ diganti gesek statis \\
+        Redaman viskos ($c\omega$) & $(\text{N}\cdot\text{m}\cdot\text{s/rad})(\text{rad/s})$ & $\text{kg}\cdot\text{m}^2\cdot\text{s}^{-2}$ & Rezim pelumasan hidrodinamik laminar \\
+        Hambatan udara ($k\omega^2$) & $(\text{N}\cdot\text{m}\cdot\text{s}^2/\text{rad}^2)(\text{rad}^2/\text{s}^2)$ & $\text{kg}\cdot\text{m}^2\cdot\text{s}^{-2}$ & Aliran turbulen sekitar rotor ($\omega \gg 1$) \\
+        Daya disipasi ($\tau_{\text{tot}}\omega$) & $(\text{N}\cdot\text{m})(\text{rad/s})$ & $\text{kg}\cdot\text{m}^2\cdot\text{s}^{-3}$ ($\text{W}$) & Integrasi energi disipasi independen \\
+        Energi rotasi ($\frac{1}{2}I\omega^2$) & $(\text{kg}\cdot\text{m}^2)(\text{rad}^2/\text{s}^2)$ & $\text{kg}\cdot\text{m}^2\cdot\text{s}^{-2}$ ($\text{J}$) & Non-relativistik, tanpa deformasi elastis \\
+        \bottomrule
+    \end{tabular}}
+\end{table}
+
+% ==============================================================================
+% BAB 3: IMPLEMENTASI PYTHON, SIMULINK, VERIFIKASI, DAN BATAS VALIDASI (C & D)
+% ==============================================================================
+\chapter{Implementasi Python, Validasi Simulink, dan Batas Validasi}
+
+\section{Arsitektur Python Modular dan Validasi Silang MATLAB/Simulink}
+Program \texttt{simulasi\_rotasi\_flywheel.py} dibangun dalam Python~3 standar tanpa pustaka eksternal dengan fungsi modular: \texttt{domega\_dt}, \texttt{daya\_disipasi}, \texttt{euler\_step}, \texttt{rk4\_step} (integrasi terkopel $\omega, \theta, E_{\text{dis}}$ disertai penyempurnaan biseksi langkah berhenti), \texttt{omega\_analitik\_eksak}, \texttt{run\_consistency\_checks}, serta CLI \texttt{argparse} sesuai panduan \texttt{README.md}.
+
+Sebagai validasi silang lintas-lingkungan, model yang sama disusun pada MATLAB/Simulink melalui skrip \texttt{buat\_simulink\_rotasi.m} (\texttt{model\_rotasi\_flywheel.slx}) menggunakan blok \textit{Constant}, \textit{Gain}, \textit{Math Function} ($u^2$), \textit{Sum}, dan \textit{Integrator} bersaturasi bawah $\omega \ge 0$ dengan \textit{solver} adaptif \texttt{ode45} ($\text{RelTol}=10^{-9}$, $\text{AbsTol}=10^{-11}$, Gambar~\ref{fig:simulink_rotasi}). Seluruh keluaran \texttt{.dat} diplot menggunakan Gnuplot~6.0 (\texttt{plot\_rotasi\_rubrik.gp}) \cite{janert2016}.
+
+\insertfig[0.95]{figures/simulink_rotasi.png}{Diagram blok validasi silang pelambatan \textit{flywheel} pada MATLAB/Simulink (\texttt{model\_rotasi\_flywheel.slx}, \textit{solver} \texttt{ode45}) dengan saturasi batas bawah $\omega \ge 0$.}{fig:simulink_rotasi}
+
+\section{Metode Numerik, Uji Konvergensi, dan Verifikasi Tiga Lapis}
+Integrasi waktu membandingkan Metode Euler orde-1 ($O(\Delta t)$) dan RK4 orde-4 ($O(\Delta t^4)$) \cite{chapra2015, giordano2006}:
+\begin{align}
+    \omega_{n+1} &= \omega_n + \frac{\Delta t}{6}\left(k_1 + 2k_2 + 2k_3 + k_4\right) \label{eq:rk4_update} \\
+    \varepsilon_{\text{rel}}(\%) &= \max_n \left|\frac{\omega_{\text{num}}(t_n) - \omega_{\text{analitik}}(t_n)}{\omega_{\text{analitik}}(t_n)}\right| \times 100\% \label{eq:rk4_galat}
+\end{align}
+Hasil uji konvergensi terhadap solusi analitik linear disajikan pada Gambar~\ref{fig:rotasi_error} dan Tabel~\ref{tab:error_rotasi}, sedangkan hasil verifikasi tiga lapis (Analitik Eksak $\arctan$, Python RK4, MATLAB/Simulink \texttt{ode45}) serta uji konsistensi fisis otomatis dirangkum pada Tabel~\ref{tab:konsistensi_rotasi}.
+
+\insertfig[0.88]{figures/fig4_rotasi_error.png}{Verifikasi konvergensi galat relatif maksimum metode Euler ($O(\Delta t)$) vs RK4 ($O(\Delta t^4)$) terhadap solusi analitik linear.}{fig:rotasi_error}
+
+\begin{table}[H]
+    \centering
+    \caption{Verifikasi galat maksimum metode Euler vs RK4 terhadap solusi analitik linear ($t \in [0, 30]\text{ s}$).}
+    \label{tab:error_rotasi}
+    \begin{tabular}{@{}ccccc@{}}
+        \toprule
+        $\Delta t$ ($\text{s}$) & Euler $\varepsilon_{\text{rel}}$ (\%) & Euler $\varepsilon_{\text{abs}}$ ($\text{rad/s}$) & RK4 $\varepsilon_{\text{rel}}$ (\%) & RK4 $\varepsilon_{\text{abs}}$ ($\text{rad/s}$) \\
+        \midrule
+        $2{,}00$ & $3{,}9043$ & $1{,}3483$ & $2{,}412 \times 10^{-5}$ & $8{,}318 \times 10^{-6}$ \\
+        $1{,}00$ & $1{,}9237$ & $0{,}6639$ & $1{,}463 \times 10^{-6}$ & $5{,}047 \times 10^{-7}$ \\
+        $0{,}50$ & $0{,}9549$ & $0{,}3295$ & $9{,}011 \times 10^{-8}$ & $3{,}108 \times 10^{-8}$ \\
+        $0{,}25$ & $0{,}4758$ & $0{,}1641$ & $5{,}591 \times 10^{-9}$ & $1{,}928 \times 10^{-9}$ \\
+        $0{,}10$ & $0{,}1899$ & $0{,}0655$ & $1{,}426 \times 10^{-10}$ & $4{,}918 \times 10^{-11}$ \\
+        $0{,}05$ & $0{,}0949$ & $0{,}0327$ & $9{,}048 \times 10^{-12}$ & $3{,}141 \times 10^{-12}$ \\
+        $0{,}01$ & $0{,}0190$ & $0{,}0065$ & $2{,}986 \times 10^{-13}$ & $1{,}421 \times 10^{-13}$ \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\begin{table}[H]
+    \centering
+    \caption{Hasil verifikasi tiga lapis dan uji konsistensi fisis otomatis pada model gabungan penuh ($\Delta t = 0{,}01\text{ s}$).}
+    \label{tab:konsistensi_rotasi}
+    \resizebox{\textwidth}{!}{%
+    \begin{tabular}{@{}llll@{}}
+        \toprule
+        \textbf{Jenis Verifikasi / Uji Konsistensi} & \textbf{Hasil Numerik} & \textbf{Acuan Teori / Batas} & \textbf{Status} \\
+        \midrule
+        Python RK4 vs Analitik Eksak ($\arctan$) & $\varepsilon_{\text{rel}} = 1{,}21\times 10^{-11}\%$ ($t_{\text{stop}} = 30{,}067540\text{ s}$) & $30{,}067540\text{ s}$ & Lulus \\
+        MATLAB/Simulink (\texttt{ode45}) vs Eksak ($\arctan$) & $\varepsilon_{\text{rel}} = 2{,}80\times 10^{-11}\%$ & $< 10^{-6}\%$ & Lulus \\
+        Konservasi energi integral independen ($E_k + E_{\text{dis}}$) & Deviasi maks $5{,}58\times 10^{-12}\text{ J}$ ($4{,}96\times 10^{-12}\%$) & $E_{k0} = 112{,}5000\text{ J}$ & Lulus \\
+        Rasio $t_{\text{stop}}(\text{cincin}/\text{sil})$ \& $(\text{bola}/\text{sil})$ & $2{,}000000$ dan $0{,}800000$ & $2{,}000000$ dan $0{,}800000$ & Lulus \\
+        Batas fisik non-negativitas ($\min \omega$) & $0{,}000000\text{ rad/s}$ & $\ge 0\text{ rad/s}$ & Lulus \\
+        \bottomrule
+    \end{tabular}}
+\end{table}
+
+\section{Batas Validasi dan Klaim Validasi yang Tepat}
+Verifikasi tiga lapis (Analitik Eksak $\arctan$, Python RK4, dan MATLAB/Simulink \texttt{ode45}) pada Tabel~\ref{tab:error_rotasi} dan~\ref{tab:konsistensi_rotasi} \textbf{memverifikasi secara komputasi dan matematis} bahwa persamaan gerak diselesaikan dengan presisi hingga batas numerik 64-bit. Namun, \textbf{validasi eksperimental perangkat keras nyata} belum dilakukan karena model masih mengasumsikan $(\tau_0, c, k)$ konstan (belum mencakup efek Stribeck saat $\omega \to 0$, penurunan viskositas pelumas akibat pemanasan, serta getaran poros). Klaim validasi dibatasi secara jujur pada kesesuaian matematis--komputasi lintas-\textit{solver} dan kesiapan kalibrasi laboratorium.
+
+% ==============================================================================
+% BAB 4: EKSPERIMEN NUMERIK TERKONTROL (3 PARAMETER) DAN ANALISIS (KRITERIA E)
+% ==============================================================================
+\chapter{Eksperimen Numerik Terkontrol dan Analisis}
+
+\section{Perbandingan Model dan Validasi Tiga Lapis}
+Gambar~\ref{fig:rotasi_model} memperlihatkan kesesuaian sempurna antara solusi analitik eksak ($\arctan$), Python RK4 ($\Delta t = 0{,}01\text{ s}$), dan keluaran MATLAB/Simulink (\texttt{ode45}) pada silinder pejal ($I = 0{,}0225\text{ kg}\cdot\text{m}^2$). Pada $t = 0\text{ s}$, torsi aerodinamika ($k\omega_0^2 = 0{,}150\text{ N}\cdot\text{m}$ atau $58{,}82\%$ dari torsi total) mendominasi torsi viskos ($0{,}080\text{ N}\cdot\text{m}$) dan Coulomb ($0{,}025\text{ N}\cdot\text{m}$), menghentikan rotor dalam $30{,}0675\text{ s}$---tepat tiga kali lebih singkat dari model Coulomb ideal ($90{,}00\text{ s}$).
+
+\insertfig[0.92]{figures/fig1_rotasi_model.png}{Perbandingan model gesek konstan, redaman linear, dan validasi tiga lapis model gabungan non-linear (Analitik Eksak $\arctan$, Python RK4, dan MATLAB/Simulink \texttt{ode45}).}{fig:rotasi_model}
+
+\section{Eksperimen Parameter 1: Variasi Momen Inersia ($I$)}
+Dengan menjaga $\omega_0, \tau_0, c, k$ tetap, dilakukan variasi terkontrol momen inersia pada 3 geometri bermassa $2{,}0\text{ kg}$ dan jari-jari $0{,}15\text{ m}$ (Gambar~\ref{fig:rotasi_inersia} dan Tabel~\ref{tab:hasil_inersia}). Memusatkan massa di tepi luar (cincin tipis) menggandakan energi simpan ($225{,}00\text{ J}$), waktu berhenti ($60{,}14\text{ s}$), dan putaran ($299{,}21\text{ rev}$) dibanding silinder pejal ($+150\%$ vs bola pejal). Sebagai catatan fisis, pada geometri berbeda koefisien aerodinamika aktual juga dipengaruhi luas permukaan yang berinteraksi dengan udara \cite{motaman2023}.
+
+\insertfig[0.92]{figures/fig2_rotasi_inersia.png}{Eksperimen Parameter 1: pengaruh variasi terkontrol momen inersia $I$ (bola pejal, silinder pejal, cincin tipis) pada model gabungan RK4.}{fig:rotasi_inersia}
+
+\begin{table}[H]
+    \centering
+    \caption{Hasil Eksperimen Parameter 1: variasi terkontrol momen inersia $I$ ($\tau_0, c, k, \omega_0$ tetap).}
+    \label{tab:hasil_inersia}
+    \begin{tabular}{@{}lcccc@{}}
+        \toprule
+        \textbf{Geometri Rotor} & $I$ ($\text{kg}\cdot\text{m}^2$) & $E_{k0}$ ($\text{J}$) & $t_{\text{stop}}$ ($\text{s}$) & \textbf{Total Putaran} $N$ ($\text{rev}$) \\
+        \midrule
+        Bola Pejal ($\frac{2}{5}mR^2$) & $0{,}0180$ & $90{,}00$ & $24{,}0540$ & $119{,}68$ \\
+        Silinder Pejal ($\frac{1}{2}mR^2$, ref.) & $0{,}0225$ & $112{,}50$ & $30{,}0675$ & $149{,}60$ \\
+        Cincin Tipis ($mR^2$) & $0{,}0450$ & $225{,}00$ & $60{,}1351$ & $299{,}21$ \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\section{Eksperimen Parameter 2: Variasi Hambatan Aerodinamika ($k$)}
+Variasi terkontrol kedua menguji tiga kondisi selubung udara $k \in \{0{,}5;\; 1{,}5;\; 3{,}0\}\times 10^{-5}$ pada silinder pejal (Gambar~\ref{fig:rotasi_k} dan Tabel~\ref{tab:hasil_k}). Menekan $k$ dari $3{,}0$ ke $0{,}5\times 10^{-5}$ menurunkan fraksi rugi udara awal dari $74{,}07\%$ menjadi $32{,}26\%$, memperpanjang waktu bertahan $+40{,}0\%$ ($25{,}44 \to 35{,}62\text{ s}$) dan menaikkan putaran bebas $+78{,}0\%$ ($112{,}23 \to 199{,}82\text{ rev}$) \cite{amiryar2017, motaman2023}.
+
+\insertfig[0.92]{figures/fig5_rotasi_variasi_k.png}{Eksperimen Parameter 2: pengaruh variasi terkontrol koefisien hambatan aerodinamika $k$ ($0{,}5;\; 1{,}5;\; 3{,}0\times 10^{-5}$) pada silinder pejal.}{fig:rotasi_k}
+
+\begin{table}[H]
+    \centering
+    \caption{Hasil Eksperimen Parameter 2: variasi terkontrol koefisien hambatan udara $k$ pada silinder pejal.}
+    \label{tab:hasil_k}
+    \resizebox{\textwidth}{!}{%
+    \begin{tabular}{@{}lcccc@{}}
+        \toprule
+        \textbf{Skenario Kondisi Udara} & $k$ ($\text{N}\cdot\text{m}\cdot\text{s}^2/\text{rad}^2$) & $\tau_{\text{aero},0}$ ($\text{N}\cdot\text{m}$ / \%) & $t_{\text{stop}}$ ($\text{s}$) & \textbf{Putaran} $N$ ($\text{rev}$) \\
+        \midrule
+        Selubung Vakum Parsial (Rendah) & $0{,}5 \times 10^{-5}$ & $0{,}050$ ($32{,}26\%$) & $35{,}6217$ & $199{,}82$ \\
+        Udara Atmosfer Standar (Ref.) & $1{,}5 \times 10^{-5}$ & $0{,}150$ ($58{,}82\%$) & $30{,}0675$ & $149{,}60$ \\
+        Bilah Kasar / Terbuka (Tinggi) & $3{,}0 \times 10^{-5}$ & $0{,}300$ ($74{,}07\%$) & $25{,}4404$ & $112{,}23$ \\
+        \bottomrule
+    \end{tabular}}
+\end{table}
+
+\section{Eksperimen Parameter 3: Variasi Kecepatan Sudut Awal ($\omega_0$)}
+Sebagai eksperimen terkontrol ketiga, kecepatan awal silinder pejal ($I = 0{,}0225\text{ kg}\cdot\text{m}^2$) divariasikan pada $\omega_0 \in \{50;\; 100;\; 150\}\text{ rad/s}$ (Gambar~\ref{fig:rotasi_omega0} dan Tabel~\ref{tab:hasil_omega0}). Kenaikan $\omega_0$ sebesar $+50\%$ ($100 \to 150\text{ rad/s}$) melipatgandakan energi awal sebesar $+125\%$ ($112{,}50 \to 253{,}12\text{ J}$), tetapi hanya menambah waktu berhenti sebesar $3{,}2096\text{ s}$ ($30{,}0675 \to 33{,}2771\text{ s}$, atau $+10{,}7\%$) karena daya disipasi aerodinamika tumbuh kubik ($\propto \omega^3$) dan segera menguras kelebihan energi di detik-detik awal \cite{motaman2023}.
+
+\insertfig[0.92]{figures/fig6_rotasi_variasi_omega0.png}{Eksperimen Parameter 3: pengaruh variasi terkontrol kecepatan sudut awal $\omega_0$ ($50;\; 100;\; 150\text{ rad/s}$) pada silinder pejal ($I = 0{,}0225\text{ kg}\cdot\text{m}^2$).}{fig:rotasi_omega0}
+
+\begin{table}[H]
+    \centering
+    \caption{Hasil Eksperimen Parameter 3: variasi terkontrol kecepatan sudut awal $\omega_0$ pada silinder pejal.}
+    \label{tab:hasil_omega0}
+    \begin{tabular}{@{}lcccc@{}}
+        \toprule
+        \textbf{Skenario Kecepatan Awal} & $\omega_0$ ($\text{rad/s}$) & $E_{k0}$ ($\text{J}$) & $t_{\text{stop}}$ ($\text{s}$) & \textbf{Total Putaran} $N$ ($\text{rev}$) \\
+        \midrule
+        Kecepatan Rendah & $50{,}0$ & $28{,}12$ & $23{,}0849$ & $70{,}45$ \\
+        Kecepatan Acuan (Ref.) & $100{,}0$ & $112{,}50$ & $30{,}0675$ & $149{,}60$ \\
+        Kecepatan Tinggi & $150{,}0$ & $253{,}12$ & $33{,}2771$ & $212{,}10$ \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\section{Konservasi Energi Integral Independen dan Sampel Data Python}
+Gambar~\ref{fig:rotasi_energi} memverifikasi bahwa kurva energi kinetik $E_k(t)$ dan kurva disipasi integral independen $E_{\text{dis}}(t)$ dari Persamaan~\eqref{eq:neraca_energi} berjumlah konstan $112{,}50\text{ J}$ sepanjang waktu (deviasi maks $5{,}58\times 10^{-12}\text{ J}$), dengan $> 75\%$ energi awal terdisipasi dalam $10\text{ s}$ pertama. Sampel data deret waktu mentah disajikan pada Tabel~\ref{tab:sampel_rotasi}.
+
+\insertfig[0.92]{figures/fig3_rotasi_energi.png}{Peluruhan energi kinetik $E_k(t)$, energi disipasi hasil integrasi independen daya torsi $E_{\text{dis}}(t)$, kekekalan energi total ($112{,}5\text{ J}$), dan akumulasi putaran $N(t)$.}{fig:rotasi_energi}
+
+\begin{table}[H]
+    \centering
+    \caption{Sampel data deret waktu keluaran Python untuk silinder pejal ($I = 0{,}0225\text{ kg}\cdot\text{m}^2$; seluruh $\omega$ dalam $\text{rad/s}$).}
+    \label{tab:sampel_rotasi}
+    \resizebox{\textwidth}{!}{%
+    \begin{tabular}{@{}ccccccc@{}}
+        \toprule
+        $t$ ($\text{s}$) & $\omega_{\text{Coul}}$ & $\omega_{\text{Lin}}$ & $\omega_{\text{eksak}}$ & $\omega_{\text{RK4}}$ & $E_k$ ($\text{J}$) & $N$ ($\text{rev}$) \\
+        \midrule
+        $0{,}0$ & $100{,}00$ & $100{,}00$ & $100{,}00$ & $100{,}00$ & $112{,}50$ & $0{,}00$ \\
+        $5{,}0$ & $94{,}44$ & $83{,}71$ & $60{,}06$ & $60{,}06$ & $40{,}58$ & $61{,}85$ \\
+        $10{,}0$ & $88{,}89$ & $70{,}08$ & $38{,}08$ & $38{,}08$ & $16{,}31$ & $100{,}17$ \\
+        $15{,}0$ & $83{,}33$ & $58{,}66$ & $23{,}92$ & $23{,}92$ & $6{,}44$ & $124{,}48$ \\
+        $20{,}0$ & $77{,}78$ & $49{,}11$ & $13{,}87$ & $13{,}87$ & $2{,}16$ & $139{,}32$ \\
+        $25{,}0$ & $72{,}22$ & $41{,}11$ & $6{,}21$ & $6{,}21$ & $0{,}43$ & $147{,}18$ \\
+        $30{,}0$ & $66{,}67$ & $34{,}42$ & $0{,}08$ & $0{,}08$ & $0{,}00$ & $149{,}60$ \\
+        $31{,}0$ & $65{,}56$ & $33{,}21$ & $0{,}00$ & $0{,}00$ & $0{,}00$ & $149{,}60$ \\
+        \bottomrule
+    \end{tabular}}
+\end{table}
+
+\section{Rekomendasi Teknis Terukur}
+\begin{enumerate}
+    \item \textbf{Optimasi Geometri Rotor:} Gunakan profil cincin/pelek berat ($I \to mR^2$) untuk menggandakan energi simpan ($112{,}5 \to 225{,}0\text{ J}$) dan waktu bertahan ($30{,}07 \to 60{,}14\text{ s}$) pada massa tetap $2{,}0\text{ kg}$.
+    \item \textbf{Selubung Vakum Parsial:} Menekan koefisien udara $k$ minimal $3\times$ ($\le 0{,}5\times 10^{-5}$) meningkatkan putaran bebas $+33{,}6\%$ ($149{,}6 \to 199{,}8\text{ rev}$) dan memangkas disipasi daya awal $> 50\%$ \cite{amiryar2017, motaman2023}.
+    \item \textbf{Sinergi Kecepatan Operasi dengan Vakum:} Menaikkan $\omega_0$ di udara atmosfer ($100 \to 150\text{ rad/s}$) tidak efisien karena rugi daya $\propto \omega^3$ hanya menambah $t_{\text{stop}}$ sebesar $+3{,}21\text{ s}$; operasi $\omega_0 > 100\text{ rad/s}$ wajib dipasangkan dengan ruang bertekanan rendah.
+\end{enumerate}
+
+% ==============================================================================
+% BAB 5: KAITAN INSTRUMENTASI DAN RANTAI PENGUKURAN (KRITERIA F)
+% ==============================================================================
+\chapter{Kaitan Instrumentasi dan Rantai Pengukuran}
+
+\section{Pemilihan Sensor dan Diagram Blok Rantai Pengukuran}
+Untuk mengukur kurva pelambatan $\omega(t)$ [$\text{rad/s}$], menghitung $\alpha = d\omega/dt$, serta mengidentifikasi parameter $(\tau_0, c, k)$ secara eksperimental, digunakan \textbf{\textit{Incremental Optical Rotary Encoder}} 1024~PPR (resolusi sudut $\Delta\theta = 2\pi/(1024\times 4) = 0{,}088^\circ$ pada mode kuadratur $4\times$) dengan rantai pengukuran dan satuan tiap tahap pada Gambar~\ref{fig:rantai_rotasi}.
+
+\insertfig[0.98]{figures/rantai_ukur_rotasi_id.png}{Diagram blok rantai pengukuran instrumentasi kecepatan sudut poros \textit{flywheel} dari besaran fisis hingga estimasi parameter $(\tau_0, c, k)$.}{fig:rantai_rotasi}
+
+\section{Resolusi, Sumber Bias, dan Batas Penerapan Realistis}
+Spesifikasi, resolusi, sumber bias utama (kuantisasi pulsa kecepatan rendah, \textit{jitter} pewaktuan pada turunan $\alpha = d\omega/dt$, torsi bantalan encoder), serta batas penerapan praktis dirangkum pada Tabel~\ref{tab:instr_rotasi}.
+
+\begin{table}[H]
+    \centering
+    \caption{Spesifikasi rantai pengukuran, resolusi, sumber bias, dan batas penerapan pengujian \textit{flywheel}.}
+    \label{tab:instr_rotasi}
+    \resizebox{\textwidth}{!}{%
+    \begin{tabular}{@{}lll@{}}
+        \toprule
+        \textbf{Aspek Instrumentasi} & \textbf{Spesifikasi / Nilai} & \textbf{Dampak dan Mitigasi Realistis} \\
+        \midrule
+        Sensor & \textit{Optical Rotary Encoder} 1024 PPR & Non-kontak optik; pada $100\text{ rad/s}$ menghasilkan $16{,}3\text{ kHz}$. \\
+        Resolusi sudut \& waktu & $\Delta\theta = 2\pi/4096 = 0{,}088^\circ$; timer $1\;\mu\text{s}$ & Galat pembacaan $\omega$ di $100\text{ rad/s}$ hanya $< 0{,}02\%$. \\
+        Bias kecepatan rendah & Kuantisasi pulsa saat $\omega < 1\text{ rad/s}$ & Gunakan \textit{period measurement} ($\omega = \Delta\theta/\Delta T$) \& filter Savitzky-Golay untuk $\alpha$. \\
+        Bias beban mekanis & Torsi bantalan encoder ($\sim 0{,}002\text{ N}\cdot\text{m}$) & Menambah bias $+8\%$ pada $\tau_0 = 0{,}025\text{ N}\cdot\text{m}$; mitigasi sensor optik refleksi/Hall. \\
+        Batas penerapan & $f_{\max} \le 100\text{ kHz}$ ($\approx 5860\text{ RPM}$); $f_s = 100\text{ Hz}$ & Laju cuplik $100\text{ Hz}$ ($\Delta t = 0{,}01\text{ s}$) selaras langsung dengan langkah RK4. \\
+        \bottomrule
+    \end{tabular}}
+\end{table}
+
+% ==============================================================================
+% BAB 6: PENUTUP DAN DOKUMENTASI KONTRIBUSI INDIVIDU (KRITERIA G & H)
+% ==============================================================================
+\chapter{Penutup dan Dokumentasi Kontribusi Individu}
+
+\section{Kesimpulan Terukur}
+\begin{enumerate}
+    \item Validasi tiga lapis (Analitik Eksak $\arctan$, Python RK4, dan MATLAB/Simulink \texttt{ode45}) berimpit sempurna pada silinder pejal dengan $t_{\text{stop,eksak}} = 30{,}067540\text{ s}$ ($149{,}60\text{ rev}$, tiga kali lebih singkat dari Coulomb $90{,}00\text{ s}$), galat RK4 $1{,}21\times 10^{-11}\%$, dan galat Simulink $2{,}80\times 10^{-11}\%$.
+    \item Integrasi independen daya disipasi memverifikasi kekekalan energi total dengan deviasi hanya $5{,}58\times 10^{-12}\text{ J}$ ($4{,}96\times 10^{-12}\%$), dan uji konvergensi mengonfirmasi orde-4 RK4 vs orde-1 Euler.
+    \item Eksperimen terkontrol tiga parameter membuktikan penskalaan linear $t_{\text{stop}} \propto I$ ($24{,}05 \to 60{,}14\text{ s}$), perpanjangan waktu henti $+40{,}0\%$ saat $k$ ditekan dari $3{,}0$ ke $0{,}5\times 10^{-5}$, serta dominasi rugi aerodinamika $\propto \omega^3$ saat $\omega_0$ dinaikkan $+50\%$ ($E_{k0} +125\%$ namun $t_{\text{stop}}$ hanya $+3{,}21\text{ s}$).
+    \item Rantai ukur \textit{optical rotary encoder} 1024~PPR pada $f_s = 100\text{ Hz}$ dengan \textit{period measurement} siap memvalidasi model dengan mitigasi bias kecepatan rendah dan torsi bantalan sensor.
+\end{enumerate}
+
+\section{Dokumentasi Kontribusi Anggota dan Panduan Demo}
+Pembagian peran dan bukti kontribusi masing-masing anggota (Kriteria H) dirangkum pada Tabel~\ref{tab:kontribusi_rotasi}.
+
+\begin{table}[H]
+    \centering
+    \caption{Matriks kontribusi anggota kelompok pada Studi Kasus 1 (Topik 1C: Pelambatan \textit{Flywheel}).}
+    \label{tab:kontribusi_rotasi}
+    \resizebox{\textwidth}{!}{%
+    \begin{tabular}{@{}lll@{}}
+        \toprule
+        \textbf{Anggota (NRP)} & \textbf{Tanggung Jawab Utama} & \textbf{Bukti Ketercapaian} \\
+        \midrule
+        Mukhamad Miftahur Rizqi Kurniawan & Rumusan kasus, 2 jurnal FESS, derivasi solusi eksak $\arctan$, & BAB I--II, Tabel~\ref{tab:asal_param}--\ref{tab:satuan_domain}, BAB V, \\
+        (\texttt{2042261003}) & analisis satuan SI, validasi Simulink, dan desain instrumentasi & \texttt{buat\_simulink\_rotasi.m}, Gambar~\ref{fig:skema_rotasi}, \ref{fig:simulink_rotasi}, \ref{fig:rantai_rotasi} \\
+        Achmad Farel & Implementasi Python CLI Euler/RK4 + integral energi, uji konsistensi, & \texttt{simulasi\_rotasi\_flywheel.py}, \texttt{README.md}, \\
+        (\texttt{2042261136}) & eksperimen 3 parameter ($I, k, \omega_0$), Gnuplot, dan analisis & BAB III--IV, Gambar~\ref{fig:rotasi_error}--\ref{fig:rotasi_energi} \\
+        \bottomrule
+    \end{tabular}}
+\end{table}
+
+\textbf{Panduan Demo Ubah Parameter (Tanya Jawab Kriteria H):} Jalankan perintah \texttt{python simulasi\_rotasi\_flywheel.py --omega0 150 --k 5e-6} untuk melihat perubahan langsung $t_{\text{stop}}$, putaran $N$, galat vs eksak $\arctan$, dan status uji konsistensi di terminal; atau jalankan \texttt{buat\_simulink\_rotasi} di MATLAB untuk membuka \texttt{model\_rotasi\_flywheel.slx}.
+
+% ==============================================================================
+% DAFTAR PUSTAKA & LAMPIRAN
+% ==============================================================================
+\bibliographystyle{unsrt}
+\bibliography{references}
+
+\appendix
+\chapter{Cuplikan Kode Python Modular dan Skrip Gnuplot}
+
+\section{Solusi Eksak \texttt{arctan} dan RK4 Terkopel (\texttt{simulasi\_rotasi\_flywheel.py})}
+\begin{lstlisting}[style=pythonstyle, language=Python, caption={Solusi analitik eksak arctan dan langkah RK4 terkopel (omega, theta, energi disipasi independen).}]
+def t_stop_analitik_eksak(omega0, I, tau_0, c, k):
+    delta = 4.0 * k * tau_0 - c * c
+    sq = math.sqrt(delta)
+    c0 = math.atan((2.0 * k * omega0 + c) / sq)
+    return (2.0 * I / sq) * (c0 - math.atan(c / sq))
+
+def omega_analitik_eksak(t, omega0, I, tau_0, c, k):
+    if t >= t_stop_analitik_eksak(omega0, I, tau_0, c, k):
+        return 0.0
+    delta = 4.0 * k * tau_0 - c * c
+    sq = math.sqrt(delta)
+    c0 = math.atan((2.0 * k * omega0 + c) / sq)
+    return max(0.0, (sq * math.tan(c0 - (sq / (2.0 * I)) * t) - c) / (2.0 * k))
+\end{lstlisting}
+
+\section{Cuplikan Skrip Gnuplot Validasi 3 Lapis (\texttt{plot\_rotasi\_rubrik.gp})}
+\begin{lstlisting}[style=pythonstyle, caption={Cuplikan skrip Gnuplot untuk validasi tiga lapis (Analitik Eksak, Python RK4, Simulink ode45).}]
+set encoding utf8
+set terminal pngcairo size 1000,650 enhanced font "Arial,12" lw 2
+set output "latex/figures/fig1_rotasi_model.png"
+plot "data/rotasi_model_perbandingan.dat" u 1:6 w l title "Analitik Eksak (arctan)", \
+     "" u 1:4 w l dt 2 title "Python RK4 (dt = 0.01 s)", \
+     "data/rotasi_simulink_ode45.dat" u 1:2 every 2 w p pt 6 title "MATLAB/Simulink (ode45)"
+\end{lstlisting}
+
+\end{document}
